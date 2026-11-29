@@ -2,7 +2,7 @@
   "format": "ryuunest-repo",
   "version": 1,
   "name": "RyuuNest-Models",
-  "updatedAt": "2026-11-27T05:07:57.217Z",
+  "updatedAt": "2026-11-29T04:20:00.000Z",
   "modules": [
     {
       "id": "zonatmo",
@@ -57,7 +57,7 @@
     {
       "id": "hitomi",
       "name": "Hitomi.la",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "apiVersion": 1,
       "runtime": "script",
       "kinds": ["manga"],
@@ -66,9 +66,9 @@
       "permissions": {
         "domains": ["hitomi.la", "gold-usergeneratedcontent.net"]
       },
-      "package": "packages/hitomi-0.2.0.zip",
-      "sha256": "386c6cd440b58f8570aacfcc017f90d8c29a586f56269c0ea1dbeaf29615529e",
-      "size": 18667
+      "package": "packages/hitomi-0.2.1.zip",
+      "sha256": "90edcbdcf2cf9a1d08addcfae1a5d92b4442a20e61ea9d84ee0d5185d0433aeb",
+      "size": 12003
     },
     {
       "id": "luscious",

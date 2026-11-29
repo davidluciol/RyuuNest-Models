@@ -93,6 +93,7 @@ Lo que las dos exigen:
 
 - El `.zip` contiene **el contenido de la carpeta** con `manifest.json` y `module.js` (y `bin/` si hay) **en la raíz del paquete**, no una carpeta intermedia.
 - Sin archivos que empiecen por punto (`.`) ni `node_modules`.
+- Sin archivos binarios: la app lee como texto UTF-8 todo lo que hay en el paquete (los `.bin` de prueba de `hitomi` 0.2.0 impedían montarlo). Las pruebas y `bin/fixtures/` no hacen falta en el `.zip`; si alguno es binario, déjalos fuera.
 - Topes que el instalador defiende: ≤ 2 MB comprimido, ≤ 5 MB descomprimido, ≤ 50 archivos.
 
 **Vía manual (solo con este repo):**

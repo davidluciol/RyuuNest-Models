@@ -224,6 +224,11 @@
 - **Módulo:** si aun así llega el aviso, `details` da `BLOCKED` («FanFox mostró el aviso +18…») en vez de una ficha con 0 capítulos. Fixtures reales `details-adult.html` (aviso) y `details-adult-ok.html` (con la cookie). 12/12 en verde.
 - Paquete con `ryuunest-module pack`: 32316 B, sha256 `e13c5bf2…`.
 
+### 2026-11-28 · `hitomi` 0.2.1: paquete sin pruebas ni fixtures
+
+- **Qué:** 0.2.0 no montaba en la app («El módulo falló · Code point out of bounds: 1117921», visto en el POCO con la APK 1.0.0). La app lee como texto UTF-8 todos los archivos del paquete y los `.bin` de `bin/fixtures/search/` tienen secuencias que su decodificador no aguantaba (el arreglo del decodificador va aparte en RyuuNest). Código del módulo sin cambios, solo `version`.
+- **Paquete:** 12 archivos, sin `bin/hitomi.test.js` ni `bin/fixtures/` (siguen en la carpeta para `node --test`), en LF como en git: 12003 B, sha256 `90edcbdc…`. Regla nueva en AGENTS.md §2.1: nada binario en el `.zip`.
+
 ## Preguntas abiertas
 
 1. **Existencia del repo:** ¿está ya creado `davidluciol/RyuuNest-Models` en GitHub, o se creará al subir estos documentos? (de esto depende la URL que se anuncie en la app).
