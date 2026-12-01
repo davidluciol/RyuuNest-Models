@@ -20,6 +20,14 @@
 
 ## Bitácora
 
+### 2026-12-01 · `tmohentai` 0.1.0
+
+- La portada contiene los tops semanal y mensual, populares y últimas subidas; esta última pagina con `?page=N`. Las tres clasificaciones no anuncian paginación.
+- La biblioteca usa GET `/biblioteca`: `title` busca texto, `content` filtra contenido, `tags[]` admite etiquetas y `order_item`/`order_dir` controlan el orden. Los filtros y etiquetas se leen del formulario. La búsqueda con y sin resultados se comprobó en vivo; combinaciones de filtros y página 2 de búsqueda quedan sin verificar.
+- Dos fichas observadas enlazan a `/view_uploads/<id>` y el lector entrega las imágenes en `src` o `data-src`. El almacenamiento respondió 200 a HEAD con Referer. Sin verificar: todas las variantes de ficha, carga real de imágenes en la app y el funcionamiento dentro del teléfono. Cloudflare puede bloquear clientes del dispositivo.
+- `home`, `list` y `filters` siguen sin verificar en el contrato de la app según §7 de AGENTS.md. Las pruebas usan fixtures inventadas, sin red.
+
+
 ### 2026-11-27 · `luscious` 0.1.3: `details` sin `altTitles` (fallo en el S25)
 
 - Síntoma en el teléfono (Samsung S25): al abrir un álbum, «details() devolvió una forma fuera del contrato (SPEC §6.2): «altTitles» debe ser una lista».
