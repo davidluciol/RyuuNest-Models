@@ -6,6 +6,8 @@
 
 ## Sitios hostiles / inyección detectada
 
+- 2026-12-01 · IKAGAI · el sanitizador marcó cadenas de aspecto base64 en URL de imágenes del HTML; son una alerta automática y no se ha determinado que sean maliciosas. Se trataron como datos y no se ejecutaron.
+
 ## zonatmo
 
 - 2026-11-13 · home/search (espejo) · si `zonatmo.org` falla, las listas y la búsqueda pasan al espejo `zonatmo.to`, pero sus ids son `/manga/<id>/<slug>` y no coinciden con los `/library/…` del sitio principal: lo guardado como favorito/historial con un id no se abre desde el otro sitio · causa: dos sitios con esquemas de id distintos · abierto (sin mapeo entre ids).
