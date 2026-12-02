@@ -166,3 +166,24 @@ test("hitomi: una palabra que no está en el índice no da resultados", async ()
   assert.deepEqual(items, []);
   assert.equal(hasNext, false);
 });
+
+test("hitomi: la misma lista o la ficha no repiten peticiones de galería ni de gg.js", async () => {
+  const requests = [];
+  const mod = create(makeHost(requests));
+  const count = (suffix) => requests.filter((r) => r.url.endsWith(suffix)).length;
+  await mod.latest(1);
+  const galleries = requests.filter((r) => r.url.includes("/galleries/")).length;
+  assert.equal(count("gg.js"), 1);
+  await mod.list("new", 1); // misma página que «Más recientes»: sin red nueva salvo la lista .nozomi
+  await mod.details("9000001"); // la ficha reutiliza la galería de la tarjeta
+  assert.equal(requests.filter((r) => r.url.includes("/galleries/")).length, galleries, "galerías cacheadas");
+  assert.equal(count("gg.js"), 1, "gg.js cacheado");
+});
+
+test("hitomi: la caché es por instancia", async () => {
+  const requests = [];
+  await create(makeHost(requests)).latest(1);
+  const before = requests.length;
+  await create(makeHost(requests)).latest(1); // otra instancia: vuelve a pedir
+  assert.ok(requests.length > before, "otra instancia no comparte caché");
+});
