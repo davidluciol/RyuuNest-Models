@@ -41,16 +41,26 @@ test("hitomi: latest lee IDs binarios y arma tarjetas", async () => {
   assert.equal(requests[0].url, "https://ltn.gold-usergeneratedcontent.net/index-spanish.nozomi");
   assert.equal(requests[0].headers.Range, "bytes=0-95");
   assert.equal(requests[0].headers.Referer, "https://hitomi.la/");
-  assert.ok(requests.some((r) => r.url.endsWith("/galleries/11591936.js")), "ID con bytes altos intacto");
-  assert.equal(items.length, 2);
+  // T45 · la lista no toca ninguna galería: devuelve tarjetas mínimas y `summaries` las completa.
+  assert.equal(requests.length, 1);
+  assert.deepEqual(items.map((i) => i.id), ["9000001", "11591936"]); // ID con bytes altos intacto
+  assert.ok(items.every((i) => i.pending === true && i.title === i.id && i.nsfw === true));
   assert.equal(hasNext, false);
-  assert.equal(items[0].title, "Libro Falso");
-  assert.equal(items[0].hint, "autor falso");
+});
+
+test("hitomi: summaries completa las tarjetas con la galería y omite las que fallan", async () => {
+  const requests = [];
+  const done = await create(makeHost(requests)).summaries(["9000001", "abc"]);
+  assert.equal(done.length, 1);
+  assert.equal(done[0].pending, undefined);
+  assert.equal(done[0].title, "Libro Falso");
+  assert.equal(done[0].hint, "autor falso");
   assert.equal(
-    items[0].cover.url,
+    done[0].cover.url,
     "https://btn.gold-usergeneratedcontent.net/webpbigtn/c/bd/1111111111111111111111111111111111111111111111111111111111111bdc.webp",
   );
-  assert.equal(items[0].cover.headers.Referer, "https://hitomi.la/");
+  assert.equal(done[0].cover.headers.Referer, "https://hitomi.la/");
+  assert.equal(requests.filter((r) => r.url.endsWith("/galleries/9000001.js")).length, 1);
 });
 
 test("hitomi: si el servidor ignora Range se recorta la lista entera", async () => {
@@ -146,12 +156,13 @@ test("hitomi: sha256 en JS puro coincide con node:crypto", () => {
 test("hitomi: buscar por título recorre el B-tree con Range y arma la tarjeta", async () => {
   const requests = [];
   const { items, hasNext } = await create(searchHost(requests)).search("Ceniza", 1, { language: "all" });
-  assert.deepEqual(items.map((item) => item.id), ["9000001"]); // el fixture de galería es siempre 9000001
+  assert.deepEqual(items.map((item) => item.id), ["1500827"]);
+  assert.equal(items[0].pending, true);
   assert.equal(hasNext, false);
   const nodes = requests.filter((r) => r.url.endsWith(".index"));
   assert.equal(nodes.length, 7);
   assert.ok(nodes.every((r) => /^bytes=\d+-\d+$/u.test(r.headers.Range)));
-  assert.ok(requests.some((r) => r.url.includes("galleries/1500827.js")));
+  assert.ok(!requests.some((r) => r.url.includes("/galleries/")), "la búsqueda ya no toca galerías");
 });
 
 test("hitomi: el título se cruza con el idioma elegido", async () => {
@@ -172,9 +183,11 @@ test("hitomi: la misma lista o la ficha no repiten peticiones de galería ni de 
   const mod = create(makeHost(requests));
   const count = (suffix) => requests.filter((r) => r.url.endsWith(suffix)).length;
   await mod.latest(1);
+  await mod.summaries(["9000001", "11591936"]);
   const galleries = requests.filter((r) => r.url.includes("/galleries/")).length;
   assert.equal(count("gg.js"), 1);
   await mod.list("new", 1); // misma página que «Más recientes»: sin red nueva salvo la lista .nozomi
+  await mod.summaries(["9000001"]); // volver a completar una tarjeta ya vista no pide la galería
   await mod.details("9000001"); // la ficha reutiliza la galería de la tarjeta
   assert.equal(requests.filter((r) => r.url.includes("/galleries/")).length, galleries, "galerías cacheadas");
   assert.equal(count("gg.js"), 1, "gg.js cacheado");
