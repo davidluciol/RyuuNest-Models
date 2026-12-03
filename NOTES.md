@@ -20,6 +20,13 @@
 
 ## Bitácora
 
+### 2026-12-01 · InManga 0.1.0
+
+- Módulo para `https://inmanga.com`: populares, últimas actualizaciones, búsqueda, ficha, páginas y secciones de inicio. Las actualizaciones se deduplican por identificador de manga, conservando la primera aparición.
+- API Anything no tenía operación local para InManga y su registro remoto no respondió; se inspeccionaron respuestas sanitizadas con Scrapling. El sitio requiere `X-Requested-With: XMLHttpRequest` en las actualizaciones. La búsqueda usa el formulario POST `getMangasConsultResult`, con texto, páginas de diez resultados y orden por nombre; los demás filtros no se implementan.
+- Capítulos desde `chapter/getall`; el lector obtiene identificadores de `chapter/chapterIndexControls` y usa imágenes de `cdn1.intomanga.com` con `Referer`. Se verificó una imagen con HTTP 200. Fichas con contenido adulto indicado por el sitio; la clasificación global `nsfw` es conservadora y la cobertura completa del catálogo queda **sin verificar**.
+- Pruebas sin red con datos inventados, validador del SDK y patrones de Hermes en verde. Consultas reales y lectura de respuestas guardadas verificadas; ejecución instalada en el teléfono **sin verificar**. Una página completa de resultados de búsqueda puede ofrecer una página siguiente vacía.
+
 ### 2026-12-01 · `tmohentai` 0.1.0
 
 - La portada contiene los tops semanal y mensual, populares y últimas subidas; esta última pagina con `?page=N`. Las tres clasificaciones no anuncian paginación.

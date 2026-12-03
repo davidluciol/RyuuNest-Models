@@ -2,7 +2,7 @@
   "format": "ryuunest-repo",
   "version": 1,
   "name": "RyuuNest-Models",
-  "updatedAt": "2026-12-01T21:06:42.000Z",
+  "updatedAt": "2026-12-02T03:34:24.000Z",
   "modules": [
     {
       "id": "zonatmo",
@@ -148,6 +148,20 @@
       "package": "packages/tmohentai-0.1.0.zip",
       "sha256": "2dc068b9a8968b1d5411c432d1d32f3a8ee6d15b83e0383459722837d5bfdc93",
       "size": 6139
+    },
+    {
+      "id": "inmanga",
+      "name": "InManga",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "runtime": "script",
+      "kinds": ["manga"],
+      "lang": "es",
+      "nsfw": true,
+      "permissions": { "domains": ["inmanga.com", "cdn1.intomanga.com"] },
+      "package": "packages/inmanga-0.1.0.zip",
+      "sha256": "28d7786726501fb00151eb83d913180bbbeba45740add41038193b29ac4814aa",
+      "size": 4176
     }
   ]
 }
