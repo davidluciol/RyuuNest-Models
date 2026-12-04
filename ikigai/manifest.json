@@ -1,6 +1,6 @@
 {
   "id": "ikigai",
-  "name": "IKAGAI",
+  "name": "Ikigai",
   "version": "0.1.0",
   "apiVersion": 1,
   "runtime": "script",
@@ -9,9 +9,9 @@
   "nsfw": true,
   "antiBot": true,
   "baseUrl": "https://visualikigai.cmpunjabrashancard.pk",
-  "capabilities": ["popular", "latest", "details", "pages", "home", "list"],
+  "capabilities": ["popular", "latest", "search", "details", "pages", "home", "list", "filters"],
   "permissions": {
-    "domains": ["visualikigai.cmpunjabrashancard.pk", "image2.ikigaimangas.cloud", "image3.ikigaimangas.cloud"]
+    "domains": ["visualikigai.cmpunjabrashancard.pk", "image2.ikigaimangas.cloud", "image3.ikigaimangas.cloud", "viralikigai.radiot.space"]
   },
   "entry": "module.js"
 }

@@ -93,3 +93,13 @@
 
 - 2026-11-26 · pages · capítulos viejos con el lector cargado pero sin imágenes (`servers-all` vacío, `all_imgs_url = []`) daban `PARSE` «El capítulo no trae imágenes» · causa: el sitio no tiene imágenes para esos capítulos · **resuelto** en 0.1.1: `NOT_FOUND` «El sitio no tiene imágenes para este capítulo».
 - 2026-11-26 · pages/portadas · el CDN de imágenes `v2.imgvtmo.com` (todo `imgvtmo.com`) está caído para todos: el DNS público lo resuelve a un aparcamiento de Porkbun (207.207.210.x) y el TLS falla; la app muestra «No se pudo cargar la página» en cada imagen · causa: dominio del sitio aparcado · **abierto, del sitio** (el módulo no cambia hosts ni inventa URLs; solo se documenta). 2026-11-27: sigue caído; **retirado de `index.json`** por decisión del mantenedor (código y paquetes se quedan en el repo); se vuelve a publicar cuando el CDN regrese.
+
+
+## ikigai
+
+- 2026-12-04 · pages · los capítulos fallaban con `PARSE`: las imágenes ya no van como `<img>` · se leen del estado Qwik · resuelto.
+- 2026-12-04 · pages · capítulos adultos respondían 302 hacia otro dominio · se sigue solo hacia `ADULT` · resuelto.
+- 2026-12-04 · home/popular · se listaban novelas, que no se pueden leer · resuelto.
+- 2026-12-04 · search/filters · dependen de hashes de funciones de servidor fijos; un despliegue del sitio puede cambiarlos · abierto.
+- 2026-12-04 · search · el filtro Contenido sin texto recorta la página recibida: puede mostrar menos de 20 o ninguna con `hasNext` · el servidor no filtra por clasificación · abierto.
+- 2026-12-04 · details · `nsfw` se deduce de los géneros; algunas obras marcadas adultas en el sitio salen `false` · la ficha no trae esa marca · abierto.
