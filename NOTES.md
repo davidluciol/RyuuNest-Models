@@ -2,6 +2,15 @@
 
 > Notas de estado, decisiones y pendientes del repo de módulos. Lo importante y lo que otro agente necesitaría para no repetir una discusión. La bitácora va de la más reciente arriba.
 
+## MyHentaiComics: investigación y módulo (2026-12-04)
+
+- Continuación autorizada con Scrapling: portada, búsqueda, segunda página de catálogo y búsqueda, ficha y nueve páginas de un lector respondieron HTTP 200 y pasaron el sanitizador. Una imagen de `cdn.myhentaicomics.com`, cuyo uso se notificó, respondió HTTP 200 con `Referer`. La reproducción del módulo con las capturas obtuvo 22 resultados por página y nueve imágenes distintas en orden. No se probaron todas las imágenes del CDN ni la ejecución dentro de la app.
+- Módulo 0.1.0: `latest`, `search`, `details` y `pages`. La búsqueda usa `/search?query=…` y `/search/<página>?query=…`; el catálogo continúa en `/gallery/<página>`. Una búsqueda sin coincidencias devolvió una lista vacía. El formulario contiene un selector `tags[]` sin opciones en el HTML observado; no se declaran filtros ni secciones adicionales, cuyos protocolos siguen **sin verificar**. La compatibilidad con galerías cuyas miniaturas estén paginadas también sigue **sin verificar**.
+- Seguimiento: `scrapling[fetchers]` repara el import de `Fetcher`; una solicitud sin redirecciones obtuvo HTTP 200 y el sanitizador pasó sin alertas. Se añadió un lanzador de API Anything con lista de un solo host y pruebas, incluida una navegación bloqueada en Chrome. `learn` local con ese lanzador recibió un desafío de Cloudflare; se detuvo el acceso y no se intentó resolverlo. El módulo y el funcionamiento en la app siguen **sin verificar**.
+- API Anything: ops myhentaicomics no encontró una operación; learn con API_ANYTHING_LOCAL_ONLY=1 y API_ANYTHING_HOME en .scrape-tmp/myhentaicomics/api falló con ERR_NETWORK_ACCESS_DENIED en el sandbox. No se ha probado fuera del sandbox: la portada contiene enlaces a terceros y aún no se ha comprobado un bloqueo de solicitudes externas del navegador.
+- Scrapling: Fetcher no carga porque falta patchright en el entorno fijado; el parser Selector sí funciona. tools/fetch.py fuera del sandbox obtuvo HTTP 200 para la portada, una ficha y una página de lectura; las tres respuestas pasaron el sanitizador sin alertas. El lector observado referencia cdn.myhentaicomics.com. Esto no verifica todavía el catálogo completo, el orden de todas las páginas ni la instalación en la app.
+- El desafío afectó a API Anything; el usuario autorizó continuar directamente con Scrapling, que no encontró ese desafío en las solicitudes enumeradas arriba.
+
 ## MyHentaiGallery: investigación inicial (2026-12-04)
 
 - Trabajo en curso en `feature/myhentaigallery`; hay un módulo preliminar, todavía sin paquete publicado.
