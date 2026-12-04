@@ -2,6 +2,17 @@
 
 > Notas de estado, decisiones y pendientes del repo de módulos. Lo importante y lo que otro agente necesitaría para no repetir una discusión. La bitácora va de la más reciente arriba.
 
+## MyHentaiGallery: investigación inicial (2026-12-04)
+
+- Trabajo en curso en `feature/myhentaigallery`; hay un módulo preliminar, todavía sin paquete publicado.
+- El catálogo de API Anything no incluye el sitio. `learn` local para `/?s={q}` no encontró automáticamente una respuesta aprovechable. Durante la navegación cargó dominios publicitarios de terceros; no se consultaron sus respuestas ni deben incluirse en el módulo. Para próximas pruebas hay que impedir esas solicitudes externas.
+- Scrapling y `tools/fetch.py`: portada, búsqueda `/search?query=moon`, ficha `/a/64931` y lector `/a/64931/1` respondieron HTTP 200. El sanitizador pasó sin alertas en los cuatro HTML. La búsqueda observada usa `/search/<página>?query=…`; la lista principal muestra paginación `/gpage/<página>`.
+- Las miniaturas y la imagen original observadas apuntan a `cdn.myhentaicomics.com`; el mantenedor autorizó consultar ese dominio. Una imagen original respondió HTTP 200 con la configuración predeterminada de `fetch.py`. Cabeceras mínimas, variantes de galería y comportamiento en la app: **sin verificar**.
+- Se verificaron la segunda página de listados y búsqueda y las dos primeras páginas de un lector; una ficha de 39 páginas enumera las 39 miniaturas. La prueba de contrato con fixtures inventadas pasa. La interfaz temporal de `.scrape-tmp/myhentaigallery/preview.mjs` usa capturas sanitizadas: Playwright comprobó 23 portadas cargadas tanto en la primera página como en la segunda página de búsqueda. La búsqueda de la interfaz temporal solo representa las capturas para `moon`.
+- Se descargaron y sanitizaron las nueve páginas de una galería real (todas HTTP 200); la reproducción con el módulo devolvió las nueve imágenes en orden y las nueve imágenes originales respondieron HTTP 200 desde el CDN autorizado. La búsqueda sin coincidencias respondió 200 y la ficha inexistente 404. Se probaron los errores 401, 403, 404, 429 y 500 de forma simulada. Playwright comprobó también la operación `pages` con las nueve capturas y una búsqueda vacía.
+- El selector `tags[]` del formulario no trae opciones en el HTML observado: su protocolo y valores siguen **sin verificar** y no se declaran filtros de etiquetas. La prueba del módulo detectó que `details` carecía de campos obligatorios; se corrigió y ahora pasa las comprobaciones de forma del núcleo. La ejecución dentro de la app y las galerías que excedan las muestras probadas siguen **sin verificar**.
+- Se integró `origin/main` y se generó el paquete 0.1.0 con el CLI del SDK; se verificaron su contenido, los límites del instalador, el índice y el SHA-256. Pendiente la revisión y aprobación de la PR.
+
 ## Estado (2026-10-25)
 
 - **El núcleo de la app está listo para descargar módulos de un repo externo.** Evidencia en el código de `packages/core` (repo principal):
@@ -276,3 +287,25 @@
 - **Selectores nuevos (`bin/config.js`):** título `h1.zt-hd__title`; portada `div.zt-hd__cover img`; sinopsis `p.zt-hd__syn`; géneros `a.zt-hd__genre`; estado `span.zt-hd__state`; demografía `p.zt-hd__kicker span:not(.zt-hd__state)`; títulos alternos `details.zt-hd__alts summary span, … li`; cifras (puntuación, capítulos, visitas) `ul.zt-hd__stats li` con `b` + `span` (las visitas exactas en el `title` de `b`). Sin cambios: capítulos (`li.upload-link`, releases con `/view_uploads/<id>`), relacionados (`div.rel-card`) y lector (`img.reader-image`, `#chapterSelect option[selected]`).
 - **Pruebas:** fixtures inventadas `bin/fixtures/details.html` y `reader.html` + test nuevo. En vivo (Node, sin proxy): popular 24; details+pages de 3 series (muchos capítulos: One Piece 1243; oneshot; una media) con la primera imagen 200 con las cabeceras de `ImageRef`.
 - **Paquete:** `packages/zonatmo-0.3.1.zip`, sha256 `9a905b48…ce721`, 22383 bytes (`ryuunest-module pack`). Sin verificar: el respaldo espejo en vivo (cubierto solo por fixtures) y la instalación desde la app.
+
+## IKAGAI — intento de incorporación (2026-12-01)
+
+- La herramienta web devolvió 403, pero la descarga directa con `tools/fetch.py` respondió 200 para la portada, el catálogo, una ficha y un capítulo. El 403 inicial no demuestra un bloqueo del sitio.
+- La portada contiene Tendencias (Hoy, Semanal y Mensual), Mejor Valoradas, Últimos añadidos populares, Completadas y Nuevos Capítulos con pestañas General, Shoujo, Shonen y Adultos/BL. El catálogo y la ficha tienen paginación; el capítulo observado incluye imágenes en el HTML.
+- API Anything no tiene una operación registrada para `ikigai`. Las capturas se sanitizaron antes del análisis con Scrapling. El sanitizador marcó cadenas codificadas presentes en las URL de imágenes; véase `BUGS.md`.
+- En Playwright, con red limitada al dominio principal, el buscador inició una llamada `POST` de Qwik a `/series/?qfunc=…`. También se observó una solicitud al sistema de desafíos de Cloudflare; se detuvieron las consultas en vivo. La llamada del buscador fue interceptada y no se verificaron su respuesta ni los parámetros de búsqueda.
+- Hay una implementación **en desarrollo** en `ikigai/` para portada, listas, ficha y lector, con fixtures inventadas. El buscador devuelve `UNSUPPORTED` y no figura en las capacidades. **No se ha generado paquete ni entrada del índice**: falta el buscador solicitado y la comprobación completa.
+- **Sin verificar:** búsqueda y filtros, respuestas reales de las pestañas de capítulos filtradas, paginación completa de una ficha, requisitos de cabeceras de imágenes, tipos de obra declarados y funcionamiento en la app. Las pruebas locales usan capturas sanitizadas y datos inventados; no sustituyen la verificación en vivo.
+
+
+### 2026-12-04 · `ikigai` 0.1.0: buscador, filtros, lector y empaquetado
+
+Sustituye a lo «sin verificar» de la entrada anterior.
+
+- **Dominio:** `ikigaimangas.com` (anunciador oficial) → `visualikigai.com` → dos redirecciones más → `visualikigai.cmpunjabrashancard.pk`, el de la rama. Los capítulos adultos redirigen (302) a `viralikigai.radiot.space`. **Ambos dominios rotan**: si el módulo deja de funcionar, seguir esa cadena y actualizar `BASE`/`ADULT` y `permissions.domains`.
+- **Estado Qwik:** cada página trae `<script type="qwik/json">` (tabla con referencias en base 36). De ahí salen las páginas del capítulo (el HTML visible ya no las trae) y `type`/`is_mature` por slug.
+- **Buscador:** no hay búsqueda en servidor. `POST /series/?qfunc=dijYfob0hJw` devuelve las ~6 200 series (3 MB) y se filtra en local (nombre y alternativos, sin acentos, 20 por página, ordenado por vistas, sin novelas). `POST …?qfunc=92noNgRC3HA` devuelve géneros y estados. Los hashes se leyeron como texto de `/build/` (buscar `s_` junto a `getSeriesList`); no se ejecutó JS del sitio. Sin reto de Cloudflare en estas pruebas.
+- **Filtros:** Contenido, Orden, Dirección, Estado y Géneros. Sin texto van a la URL del catálogo (géneros combinan con Y). Con texto solo se aplica Contenido, como en el sitio.
+- **Catálogo (§1.10):** 55 géneros, ninguno de contenido sexual con menores. En los nombres de las series, un solo título contiene «loli» (comedia fantástica no marcada como adulta).
+- **Verificado en vivo** (proxy TLS + `tools/live.mjs`): home, list, popular, latest, search con y sin texto, filters, details y pages (normal y adulto). Las imágenes cargan con y sin `Referer`. `node --test` en verde.
+- **Sin verificar:** instalación y uso en la app (Hermes, `antiBot` en el teléfono, memoria y tiempo con la lista de 3 MB) y que el cliente HTTP de la app siga la redirección adulta.
