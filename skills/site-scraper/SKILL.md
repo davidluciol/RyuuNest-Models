@@ -73,7 +73,7 @@ Interpreta `access` y `risk` del resultado:
 - `ok` con riesgo `high`: aplica las reglas de parada (no abras navegador).
 - `challenge`, `blocked`, `js-required` o `error`: busca alternativas, una por vez y con un solo intento cada una:
   1. Dominio espejo, otro TLD del mismo sitio o versión móvil/AMP.
-  2. Endpoints públicos: `sitemap.xml` (y los que indique `robots.txt`), feeds RSS, `/wp-json/` si es WordPress, o un API JSON visible en la red.
+  2. Endpoints públicos: feeds RSS, `/wp-json/` si es WordPress, o un API JSON visible en la red.
   3. Nivel 2 solo para `js-required`, y solo si el riesgo no es alto.
 - Si nada funciona, el sitio está `blocked-antibot`: informa al humano y termina sin crear carpeta. Los sitios con anti-bot están pendientes por decisión del proyecto: no uses técnicas de evasión ni intentes resolver captchas.
 

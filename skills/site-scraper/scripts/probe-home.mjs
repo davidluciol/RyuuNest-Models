@@ -166,7 +166,7 @@ function analyze({ res, body, chain, finalUrl }) {
     ok: risk === 'high'
       ? 'Acceso OK pero riesgo ALTO: no abras navegador. Trabaja solo con el HTML guardado y extracción dirigida, y avisa al humano.'
       : 'Acceso OK con HTTP simple. Sigue con la Fase 2 (análisis del home) usando el HTML guardado.',
-    challenge: 'Hay un desafío anti-bot. Busca alternativas (espejo, API/JSON, sitemap, versión móvil). Si no hay, marca el sitio como blocked-antibot y deja de insistir.',
+    challenge: 'Hay un desafío anti-bot. Busca alternativas (espejo, API/JSON, versión móvil). Si no hay, marca el sitio como blocked-antibot y deja de insistir.',
     blocked: 'El servidor rechaza la petición (401/403/429/451). Prueba alternativas legítimas (espejo, API pública) y, si no funciona, marca blocked-antibot.',
     'js-required': 'El HTML llega casi vacío: el contenido lo genera JavaScript. Busca primero un endpoint JSON; si no existe, pasa al Nivel 2 (navegador) solo si el riesgo no es alto.',
     error: 'Respuesta inesperada o error de red. Reintenta una vez; si persiste, repórtalo al humano.',
