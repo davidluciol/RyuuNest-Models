@@ -2,6 +2,17 @@
 
 > Notas de estado, decisiones y pendientes del repo de módulos. Lo importante y lo que otro agente necesitaría para no repetir una discusión. La bitácora va de la más reciente arriba.
 
+## MyHentaiGallery: investigación inicial (2026-12-04)
+
+- Trabajo en curso en `feature/myhentaigallery`; hay un módulo preliminar, todavía sin paquete publicado.
+- El catálogo de API Anything no incluye el sitio. `learn` local para `/?s={q}` no encontró automáticamente una respuesta aprovechable. Durante la navegación cargó dominios publicitarios de terceros; no se consultaron sus respuestas ni deben incluirse en el módulo. Para próximas pruebas hay que impedir esas solicitudes externas.
+- Scrapling y `tools/fetch.py`: portada, búsqueda `/search?query=moon`, ficha `/a/64931` y lector `/a/64931/1` respondieron HTTP 200. El sanitizador pasó sin alertas en los cuatro HTML. La búsqueda observada usa `/search/<página>?query=…`; la lista principal muestra paginación `/gpage/<página>`.
+- Las miniaturas y la imagen original observadas apuntan a `cdn.myhentaicomics.com`; el mantenedor autorizó consultar ese dominio. Una imagen original respondió HTTP 200 con la configuración predeterminada de `fetch.py`. Cabeceras mínimas, variantes de galería y comportamiento en la app: **sin verificar**.
+- Se verificaron la segunda página de listados y búsqueda y las dos primeras páginas de un lector; una ficha de 39 páginas enumera las 39 miniaturas. La prueba de contrato con fixtures inventadas pasa. La interfaz temporal de `.scrape-tmp/myhentaigallery/preview.mjs` usa capturas sanitizadas: Playwright comprobó 23 portadas cargadas tanto en la primera página como en la segunda página de búsqueda. La búsqueda de la interfaz temporal solo representa las capturas para `moon`.
+- Se descargaron y sanitizaron las nueve páginas de una galería real (todas HTTP 200); la reproducción con el módulo devolvió las nueve imágenes en orden y las nueve imágenes originales respondieron HTTP 200 desde el CDN autorizado. La búsqueda sin coincidencias respondió 200 y la ficha inexistente 404. Se probaron los errores 401, 403, 404, 429 y 500 de forma simulada. Playwright comprobó también la operación `pages` con las nueve capturas y una búsqueda vacía.
+- El selector `tags[]` del formulario no trae opciones en el HTML observado: su protocolo y valores siguen **sin verificar** y no se declaran filtros de etiquetas. La prueba del módulo detectó que `details` carecía de campos obligatorios; se corrigió y ahora pasa las comprobaciones de forma del núcleo. La ejecución dentro de la app y las galerías que excedan las muestras probadas siguen **sin verificar**.
+- Se integró `origin/main` y se generó el paquete 0.1.0 con el CLI del SDK; se verificaron su contenido, los límites del instalador, el índice y el SHA-256. Pendiente la revisión y aprobación de la PR.
+
 ## Estado (2026-10-25)
 
 - **El núcleo de la app está listo para descargar módulos de un repo externo.** Evidencia en el código de `packages/core` (repo principal):
