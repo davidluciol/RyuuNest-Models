@@ -32,14 +32,15 @@ export function summaryOf(info, gg) {
   };
 }
 
-/** Una galería caída no rompe la lista; si caen todas, se propaga el primer error. */
-async function summaries(host, ids) {
+/** T45 · tarjeta mínima: solo el ID; la app la completa con `summaries` cuando se ve. */
+const pendingCard = (id) => ({ id, title: id, kind: "manga", nsfw: true, pending: true });
+
+/** Completa tarjetas: una galería caída se omite del resultado y no rompe el lote. */
+export async function summaries(host, ids) {
   if (ids.length === 0) return [];
   const gg = await loadGg(host);
   const settled = await Promise.allSettled(ids.map((id) => galleryInfo(host, id)));
-  const items = settled.filter((r) => r.status === "fulfilled").map((r) => summaryOf(r.value, gg));
-  if (items.length === 0) throw settled[0].reason;
-  return items;
+  return settled.filter((r) => r.status === "fulfilled").map((r) => summaryOf(r.value, gg));
 }
 
 /** Ruta de la lista `.nozomi`. Prioridad: término de búsqueda > tipo > orden. */
@@ -108,12 +109,12 @@ async function page(host, query, number, filters) {
     const ids = await textSearchIds(host, terms, filters.language);
     const start = (pageNumber(number) - 1) * PAGE_SIZE;
     return {
-      items: await summaries(host, ids.slice(start, start + PAGE_SIZE)),
+      items: ids.slice(start, start + PAGE_SIZE).map(pendingCard),
       hasNext: ids.length > start + PAGE_SIZE,
     };
   }
   const { ids, hasNext } = await readIds(host, listPath({ ...filters, term: query }), pageNumber(number));
-  return { items: await summaries(host, ids), hasNext };
+  return { items: ids.map(pendingCard), hasNext };
 }
 
 export const popular = (host, number) => page(host, "", number, { order: "week" });

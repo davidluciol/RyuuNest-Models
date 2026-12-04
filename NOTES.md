@@ -20,6 +20,21 @@
 
 ## Bitácora
 
+### 2026-12-01 · InManga 0.1.0
+
+- Módulo para `https://inmanga.com`: populares, últimas actualizaciones, búsqueda, ficha, páginas y secciones de inicio. Las actualizaciones se deduplican por identificador de manga, conservando la primera aparición.
+- API Anything no tenía operación local para InManga y su registro remoto no respondió; se inspeccionaron respuestas sanitizadas con Scrapling. El sitio requiere `X-Requested-With: XMLHttpRequest` en las actualizaciones. La búsqueda usa el formulario POST `getMangasConsultResult`, con texto, páginas de diez resultados y orden por nombre; los demás filtros no se implementan.
+- Capítulos desde `chapter/getall`; el lector obtiene identificadores de `chapter/chapterIndexControls` y usa imágenes de `cdn1.intomanga.com` con `Referer`. Se verificó una imagen con HTTP 200. Fichas con contenido adulto indicado por el sitio; la clasificación global `nsfw` es conservadora y la cobertura completa del catálogo queda **sin verificar**.
+- Pruebas sin red con datos inventados, validador del SDK y patrones de Hermes en verde. Consultas reales y lectura de respuestas guardadas verificadas; ejecución instalada en el teléfono **sin verificar**. Una página completa de resultados de búsqueda puede ofrecer una página siguiente vacía.
+
+### 2026-12-01 · `tmohentai` 0.1.0
+
+- La portada contiene los tops semanal y mensual, populares y últimas subidas; esta última pagina con `?page=N`. Las tres clasificaciones no anuncian paginación.
+- La biblioteca usa GET `/biblioteca`: `title` busca texto, `content` filtra contenido, `tags[]` admite etiquetas y `order_item`/`order_dir` controlan el orden. Los filtros y etiquetas se leen del formulario. La búsqueda con y sin resultados se comprobó en vivo; combinaciones de filtros y página 2 de búsqueda quedan sin verificar.
+- Dos fichas observadas enlazan a `/view_uploads/<id>` y el lector entrega las imágenes en `src` o `data-src`. El almacenamiento respondió 200 a HEAD con Referer. Sin verificar: todas las variantes de ficha, carga real de imágenes en la app y el funcionamiento dentro del teléfono. Cloudflare puede bloquear clientes del dispositivo.
+- `home`, `list` y `filters` siguen sin verificar en el contrato de la app según §7 de AGENTS.md. Las pruebas usan fixtures inventadas, sin red.
+
+
 ### 2026-11-27 · `luscious` 0.1.3: `details` sin `altTitles` (fallo en el S25)
 
 - Síntoma en el teléfono (Samsung S25): al abrir un álbum, «details() devolvió una forma fuera del contrato (SPEC §6.2): «altTitles» debe ser una lista».
@@ -223,6 +238,11 @@
 - **Causa real en la app, no en el módulo:** el módulo manda `Cookie: isAdult=1` desde 0.1.0 y el sitio la respeta (con ella, 120 capítulos de `isekai_meikyuu_de_harem_o`; sin ella, un aviso con `#checkAdult`). En Android, OkHttp sustituía esa cabecera por las cookies del tarro del WebView. Arreglado en RyuuNest (plugin `withOkHttpPing`, davidluciol/RyuuNest#188).
 - **Módulo:** si aun así llega el aviso, `details` da `BLOCKED` («FanFox mostró el aviso +18…») en vez de una ficha con 0 capítulos. Fixtures reales `details-adult.html` (aviso) y `details-adult-ok.html` (con la cookie). 12/12 en verde.
 - Paquete con `ryuunest-module pack`: 32316 B, sha256 `e13c5bf2…`.
+
+### 2026-11-28 · `hitomi` 0.2.1: paquete sin pruebas ni fixtures
+
+- **Qué:** 0.2.0 no montaba en la app («El módulo falló · Code point out of bounds: 1117921», visto en el POCO con la APK 1.0.0). La app lee como texto UTF-8 todos los archivos del paquete y los `.bin` de `bin/fixtures/search/` tienen secuencias que su decodificador no aguantaba (el arreglo del decodificador va aparte en RyuuNest). Código del módulo sin cambios, solo `version`.
+- **Paquete:** 12 archivos, sin `bin/hitomi.test.js` ni `bin/fixtures/` (siguen en la carpeta para `node --test`), en LF como en git: 12003 B, sha256 `90edcbdc…`. Regla nueva en AGENTS.md §2.1: nada binario en el `.zip`.
 
 ## Preguntas abiertas
 

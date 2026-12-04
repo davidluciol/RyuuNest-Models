@@ -12,9 +12,31 @@ export function requireId(value) {
   return id;
 }
 
+// T45 · una lista pide una galería por tarjeta (24 por página) y el sitio no ofrece nada más corto
+// (`galleryblock` da 404 y en `galleries/<id>.js` la lista de `files` va antes del título, así que
+// un `Range` corto no basta). Lo único que ahorra red sin cambiar el contrato es no repetir:
+// la misma página en «Inicio» y en «Ver todas», volver atrás y abrir la ficha desde la tarjeta.
+// shortcut: caché en memoria por instancia del módulo (se pierde al reiniciar la app), tope fijo
+// FIFO; si hace falta que sobreviva, pasarla al almacenamiento del host cuando la app lo ofrezca.
+const MAX_CACHED_GALLERIES = 200;
+const GG_TTL_MS = 5 * 60 * 1000; // `gg.js` rota la carpeta de imágenes: no se guarda mucho
+const galleryCache = new WeakMap();
+const ggCache = new WeakMap();
+
 /** `var galleryinfo = {…}` → objeto. */
 export async function galleryInfo(host, id) {
-  const url = `${CONTENT_URL}/galleries/${requireId(id)}.js`;
+  const key = requireId(id);
+  let cache = galleryCache.get(host);
+  if (cache === undefined) galleryCache.set(host, (cache = new Map()));
+  if (cache.has(key)) return cache.get(key);
+  const info = await fetchGalleryInfo(host, key);
+  cache.set(key, info);
+  if (cache.size > MAX_CACHED_GALLERIES) cache.delete(cache.keys().next().value);
+  return info;
+}
+
+async function fetchGalleryInfo(host, id) {
+  const url = `${CONTENT_URL}/galleries/${id}.js`;
   const text = await fetchText(host, url);
   let info;
   try {
@@ -33,6 +55,14 @@ export async function galleryInfo(host, id) {
  * shortcut: solo entiende un grupo de `case N:` con un único `o = X; break;`; si el sitio cambia la forma, falla con PARSE.
  */
 export async function loadGg(host) {
+  const cached = ggCache.get(host);
+  if (cached !== undefined && Date.now() - cached.at < GG_TTL_MS) return cached.value;
+  const value = await fetchGg(host);
+  ggCache.set(host, { at: Date.now(), value });
+  return value;
+}
+
+async function fetchGg(host) {
   const url = `${CONTENT_URL}/gg.js`;
   const text = await fetchText(host, url);
   const base = /\bb:\s*'([^']*)'/u.exec(text);

@@ -18,36 +18,47 @@ Cada módulo de este repo resulta en exactamente esto:
 - **`<site>`**: carpeta con el **nombre del sitio**. Debe coincidir con el `id` del manifest, todo en minúsculas, sin espacios ni signos (solo `[a-z0-9-]`). Un módulo por carpeta: aquí no se agrupan varios sitios.
 - **`manifest.json`**: **el contrato**. La app valida su esquema y sus permisos antes de instalar y rechaza el módulo si el manifest no cumple el esquema. Campos permitidos:
 
-  | Campo | Sentido |
-  |---|---|
-  | `id` | Identificador estable del sitio (igual al nombre de la carpeta) |
-  | `name` | Nombre visible |
-  | `version` | Semver del módulo (p. ej. `1.0.0`) |
-  | `apiVersion` | `1` (fijo; la app informa si un módulo ya no es compatible) |
-  | `runtime` | `"declarative"` o `"script"` |
-  | `kinds` | Tipos de obra: `manga`, `manhua`, `manhwa`, `comic` |
-  | `lang` | Idioma del sitio (código ISO, p. ej. `es`) |
-  | `nsfw` | Declaración honesta del contenido |
-  | `baseUrl` | Dominio raíz del sitio (HTTPS obligatorio) |
-  | `capabilities` | Operaciones que el módulo realmente implementa: `popular`, `latest`, `search`, `details`, `pages` |
-  | `permissions.domains` | Dominios a los que puede llamar; la app hace cumplir esto en cada petición |
-  | `entry` | `"module.js"` |
+  | Campo                 | Sentido                                                                                           |
+  | --------------------- | ------------------------------------------------------------------------------------------------- |
+  | `id`                  | Identificador estable del sitio (igual al nombre de la carpeta)                                   |
+  | `name`                | Nombre visible                                                                                    |
+  | `version`             | Semver del módulo (p. ej. `1.0.0`)                                                                |
+  | `apiVersion`          | `1` (fijo; la app informa si un módulo ya no es compatible)                                       |
+  | `runtime`             | `"declarative"` o `"script"`                                                                      |
+  | `kinds`               | Tipos de obra: `manga`, `manhua`, `manhwa`, `comic`                                               |
+  | `lang`                | Idioma del sitio (código ISO, p. ej. `es`)                                                        |
+  | `nsfw`                | Declaración honesta del contenido                                                                 |
+  | `baseUrl`             | Dominio raíz del sitio (HTTPS obligatorio)                                                        |
+  | `capabilities`        | Operaciones que el módulo realmente implementa: `popular`, `latest`, `search`, `details`, `pages` |
+  | `permissions.domains` | Dominios a los que puede llamar; la app hace cumplir esto en cada petición                        |
+  | `entry`               | `"module.js"`                                                                                     |
 
 - **`module.js`**: el archivo final de entrada, y lo único que el manifest declara. Es un **módulo ES** que exporta `create(host)`:
 
   ```js
   export default function create(host) {
     return {
-      popular: () => { /* … */ },
-      latest: (page) => { /* … */ },
-      search: (query, page) => { /* … */ },
-      details: (seriesId) => { /* … */ },
-      pages: (chapterId) => { /* … */ },
+      popular: () => {
+        /* … */
+      },
+      latest: (page) => {
+        /* … */
+      },
+      search: (query, page) => {
+        /* … */
+      },
+      details: (seriesId) => {
+        /* … */
+      },
+      pages: (chapterId) => {
+        /* … */
+      },
     };
   }
   ```
 
   La app entrega el objeto `host` con lo que el módulo tiene permiso de usar: `host.fetch(url, { headers })` para pedir páginas del sitio (el host aplica los dominios de `permissions`, un tiempo límite y una pausa entre peticiones) y `host.html(texto)` para obtener un documento de HTML navegable con selectores CSS. **No hay más red ni más APIs**: dentro del módulo no existe `fetch` global, ni `npm`, ni librerías, ni acceso a archivos.
+
 - **`bin/`**: aquí no hay problema si hay más archivos. Ahí va **toda la lógica de apoyo**: cabeceras (`headers`), constantes de rutas y selectores, mapas de dominios, decodificaciones, normalización de texto… organizado por tema y con métodos **CLEAN**: funciones pequeñas de una sola responsabilidad, nombres claros, sin código repetido. «Menos es más»: si algo no hace falta, no entra. `manifest.json` y `module.js` nunca viven dentro de `bin/`.
 - **Datos de prueba:** si el módulo trae fixtures (páginas HTML/JSON guardadas del sitio para lanzar las pruebas sin red), van en `bin/fixtures/`; nunca con obras reales: series inventadas y portadas sin texto.
 
@@ -69,6 +80,7 @@ Cada módulo de este repo resulta en exactamente esto:
    ```
 
    `code` es uno de: `NETWORK`, `TIMEOUT`, `BLOCKED`, `RATE_LIMITED`, `NOT_FOUND`, `PARSE`, `UNSUPPORTED`, `INTERNAL`. El correcto depende de la causa: 404 → `NOT_FOUND`, 429 → `RATE_LIMITED`, 401/403 → `BLOCKED`, una página que no es ficha ni lector → `PARSE`. `details` admite `{ url, status, selector }` para el detalle expandible de la app. Los fallos de red y los tiempos límite ya los tipa el host: no hace falta que el módulo los relance.
+
 5. **Sin estado entre peticiones.** El módulo es funciones, no un servicio con memoria: cada petición lleva sus cabeceras nuevas y no se guarda nada entre llamadas.
 6. **Etiquetas honestas.** Si el sitio está tras protecciones anti-robot que un módulo de dispositivo no puede vencer, se dice: el método informa `BLOCKED` con detalle y no se promete que funcione. Un `capabilities` que promete más de lo que el módulo hace es una promesa rota: el usuario la ve en la app y la operación falla en pantalla.
 7. **Prueba antes de publicar, por la vía que tengas disponible.**
@@ -93,6 +105,7 @@ Lo que las dos exigen:
 
 - El `.zip` contiene **el contenido de la carpeta** con `manifest.json` y `module.js` (y `bin/` si hay) **en la raíz del paquete**, no una carpeta intermedia.
 - Sin archivos que empiecen por punto (`.`) ni `node_modules`.
+- Sin archivos binarios: la app lee como texto UTF-8 todo lo que hay en el paquete (los `.bin` de prueba de `hitomi` 0.2.0 impedían montarlo). Las pruebas y `bin/fixtures/` no hacen falta en el `.zip`; si alguno es binario, déjalos fuera.
 - Topes que el instalador defiende: ≤ 2 MB comprimido, ≤ 5 MB descomprimido, ≤ 50 archivos.
 
 **Vía manual (solo con este repo):**
@@ -172,10 +185,13 @@ Entrar a sitios ajenos expone al agente a **inyección de prompts**: texto en la
 
 Instala y verifica las herramientas desde un clon limpio con [la guía de tools/](tools/README.md). Se usan durante el análisis local. Los módulos publicados usan el entorno de ejecución de RyuuNest.
 
-1. **API Anything** primero, para operaciones de lectura revisadas en sitios autorizados.
-2. **Scrapling** si la operación no existe o le faltan campos y se dispone de HTML local autorizado. Pasa el archivo por el sanitizador antes de extraer los campos.
-3. **Pruebas en vivo y retos:** `tools/fetch.py`, `tools/tls-proxy.py` y `tools/live.mjs` (huella de navegador, DNS fijado); para YupManga, `tools/canary_yupmanga.py`. Nunca se ejecuta el JS de un sitio de forma nativa (§5.4): los retos se resuelven con intérpretes cerrados dentro del módulo y se validan contra el servidor.
-4. **Detén el flujo** ante controles de acceso o límites de peticiones. Documenta las limitaciones en NOTES.md.
+Antes de empezar, comprueba el contenido del catálogo (§1.10). Cada pasada de scraping sigue este orden:
+
+1. **Intento 1: API Anything.** Usa la operación si ya existe. Si no existe, recorre el sitio y crea la propia con `learn` en local (`API_ANYTHING_LOCAL_ONLY=1`, `API_ANYTHING_HOME` dentro de `.scrape-tmp/`). Solo si sigue siendo difícil obtener los datos, pasa al siguiente.
+2. **Intento 2: Scrapling.** Recorre el sitio y haz el módulo. Pasa el HTML por el sanitizador antes de extraer los campos.
+3. **Si ninguno de los dos funciona, detente** y escribe un plan nuevo con lo explorado: intentos, métodos, comandos, códigos de respuesta, bloqueos y opciones siguientes. No pruebes otras herramientas hasta que el mantenedor lo apruebe.
+
+`tools/fetch.py`, `tools/tls-proxy.py` y `tools/live.mjs` (huella de navegador, DNS fijado) son apoyo para descargar y probar dentro de esos intentos, no un intento aparte; para YupManga, `tools/canary_yupmanga.py`. Nunca se ejecuta el JS de un sitio de forma nativa (§5.4): los retos se resuelven con intérpretes cerrados dentro del módulo y se validan contra el servidor. Detén el flujo ante controles de acceso o límites de peticiones y documenta las limitaciones en NOTES.md.
 
 ## 7. Contrato dinámico: home y buscador por sitio
 
