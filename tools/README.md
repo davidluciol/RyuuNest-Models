@@ -28,13 +28,24 @@ Orden de intentos y regla de parada: [AGENTS.md §6](../AGENTS.md). Antes de emp
    npm --prefix tools run api -- call SITIO OPERACION clave=valor
    ```
 
+   Para `learn` con navegador usa el lanzador restringido. En PowerShell, por ejemplo:
+
+   ```powershell
+   $env:API_ANYTHING_LOCAL_ONLY = '1'
+   $env:API_ANYTHING_HOME = "$PWD/.scrape-tmp/SITIO/api"
+   $env:API_ANYTHING_ALLOWED_HOST = 'sitio.example'
+   node tools/api-guarded.mjs learn 'https://sitio.example/?q={q}' --args q=uno --args2 q=dos --args3 q=tres --site SITIO --op search
+   ```
+
+   El lanzador permite solicitudes HTTPS solo al host exacto, bloquea WebSockets y service workers y limita la resolución DNS del navegador. No sustituye el aislamiento del proceso ni autoriza dominios adicionales; usa un entorno sin secretos y detente ante desafíos de acceso. Comprueba el filtro con `node --test tools/browser-allowlist.test.mjs`.
+
 2. **Sanitiza el HTML antes de inspeccionarlo.** Guarda la página autorizada en UTF-8. Ejecuta el sanitizador existente y detén el análisis automatizado si el comando devuelve un código distinto de cero. El informe te permite revisar el incidente localmente.
 
    ```sh
    node tools/sanitize.mjs .scrape-tmp/SITIO/home.html .scrape-tmp/SITIO/home.clean.html
    ```
 
-3. **Usa Scrapling cuando falten campos.** Ejecuta este comando solo tras un resultado satisfactorio del sanitizador. Elige el selector y conserva únicamente los campos pertinentes.
+3. **Usa Scrapling cuando falten campos.** El entorno fija `scrapling[fetchers]` para que `Fetcher` cargue correctamente. Desactiva redirecciones automáticas al descargar y comprueba el destino antes de solicitar otro dominio. Ejecuta este comando solo tras un resultado satisfactorio del sanitizador. Elige el selector y conserva únicamente los campos pertinentes.
 
    ```sh
    uv run --project tools --locked python tools/extract_html.py .scrape-tmp/SITIO/home.clean.html 'h1::text'

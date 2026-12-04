@@ -1,0 +1,26 @@
+{
+  "id": "myhentaicomics",
+  "name": "My Hentai Comics",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "runtime": "script",
+  "kinds": [
+    "manga"
+  ],
+  "lang": "en",
+  "nsfw": true,
+  "baseUrl": "https://myhentaicomics.com",
+  "capabilities": [
+    "latest",
+    "search",
+    "details",
+    "pages"
+  ],
+  "permissions": {
+    "domains": [
+      "myhentaicomics.com",
+      "cdn.myhentaicomics.com"
+    ]
+  },
+  "entry": "module.js"
+}
