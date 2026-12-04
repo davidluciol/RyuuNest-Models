@@ -103,3 +103,7 @@
 - 2026-12-04 · search/filters · dependen de hashes de funciones de servidor fijos; un despliegue del sitio puede cambiarlos · abierto.
 - 2026-12-04 · search · el filtro Contenido sin texto recorta la página recibida: puede mostrar menos de 20 o ninguna con `hasNext` · el servidor no filtra por clasificación · abierto.
 - 2026-12-04 · details · `nsfw` se deduce de los géneros; algunas obras marcadas adultas en el sitio salen `false` · la ficha no trae esa marca · abierto.
+# Komiwa: exploración (2026-12-04)
+
+- El HTML sanitizado de un capítulo anuncia 25 páginas pero solo expone tres imágenes. Mitigado para el capítulo observado: la API devuelve 25 y el módulo rechaza respuestas incompletas. Los dominios de otros capítulos siguen **sin verificar**.
+- `Fetcher` de Scrapling falla al importar `patchright` incluso después de instalar las dependencias fijadas de `tools/`. El parser local sí funciona; la navegación automatizada sigue bloqueada.

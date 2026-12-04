@@ -1,0 +1,14 @@
+{
+  "id": "komiwa",
+  "name": "Komiwa",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "runtime": "script",
+  "kinds": ["manga", "manhwa", "manhua"],
+  "lang": "es",
+  "nsfw": true,
+  "baseUrl": "https://www.komiwa.net",
+  "capabilities": ["popular", "latest", "search", "details", "pages", "home", "list"],
+  "permissions": { "domains": ["www.komiwa.net", "b78sk.komiwa.net", "images.komiwa.net"] },
+  "entry": "module.js"
+}

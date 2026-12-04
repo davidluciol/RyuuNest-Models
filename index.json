@@ -194,6 +194,20 @@
       "package": "packages/myhentaigallery-0.1.0.zip",
       "sha256": "09aea1f6edcba580483ad8219fbeab9b2abf22a97e48146c3de82ff1c9926a1d",
       "size": 4476
+    },
+    {
+      "id": "komiwa",
+      "name": "Komiwa",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "runtime": "script",
+      "kinds": ["manga", "manhwa", "manhua"],
+      "lang": "es",
+      "nsfw": true,
+      "permissions": { "domains": ["www.komiwa.net", "b78sk.komiwa.net", "images.komiwa.net"] },
+      "package": "packages/komiwa-0.1.0.zip",
+      "sha256": "ba3b651c946912188c40043fb258c52f092bc929ffbb4345a9c6c24bdbc5988b",
+      "size": 3906
     }
   ]
 }
