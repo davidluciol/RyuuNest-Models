@@ -2,7 +2,7 @@
   "format": "ryuunest-repo",
   "version": 1,
   "name": "RyuuNest-Models",
-  "updatedAt": "2026-12-04T17:59:38.000Z",
+  "updatedAt": "2026-12-04T18:46:49.000Z",
   "modules": [
     {
       "id": "zonatmo",
@@ -180,6 +180,20 @@
       "package": "packages/ikigai-0.1.0.zip",
       "sha256": "a0df09cfcf42fc73a19947298adb6ed881de851a12a51ee432a818455503639d",
       "size": 6733
+    },
+    {
+      "id": "myhentaigallery",
+      "name": "My Hentai Gallery",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "runtime": "script",
+      "kinds": ["manga"],
+      "lang": "en",
+      "nsfw": true,
+      "permissions": { "domains": ["myhentaigallery.com", "cdn.myhentaicomics.com"] },
+      "package": "packages/myhentaigallery-0.1.0.zip",
+      "sha256": "09aea1f6edcba580483ad8219fbeab9b2abf22a97e48146c3de82ff1c9926a1d",
+      "size": 4476
     }
   ]
 }
